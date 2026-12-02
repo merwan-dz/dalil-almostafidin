@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل المستفيدين</title>
+<style>
+body{font-family:Arial;background:#f2f5f4;margin:0;padding:15px}
+header{background:#126b50;color:white;padding:20px;border-radius:12px;text-align:center}
+input,select,button{width:100%;padding:12px;margin:7px 0;box-sizing:border-box;border-radius:8px;border:1px solid #ccc;font-size:16px}
+button{background:#126b50;color:white;border:0;font-weight:bold}
+.card{background:white;padding:15px;margin:12px 0;border-radius:10px}
+h3{color:#126b50}
+</style>
+</head>
+<body>
+<header>
+<h2>دليل المستفيدين</h2>
+<p>إدارة ومتابعة المستفيدين</p>
+</header>
+
+<div class="card">
+<h3>إضافة مستفيد جديد</h3>
+<input id="nom" placeholder="الاسم واللقب">
+<input id="tel" placeholder="رقم الهاتف">
+<input id="adresse" placeholder="العنوان">
+<input id="categorie" placeholder="الفئة">
+<select id="efficacite">
+<option value="">مدى فعالية المستفيد</option>
+<option>فعال</option>
+<option>متوسط</option>
+<option>غير فعال</option>
+</select>
+<button onclick="ajouter()">حفظ المستفيد</button>
+</div>
+
+<div class="card">
+<h3>قائمة المستفيدين</h3>
+<input id="recherche" placeholder="بحث عن مستفيد..." oninput="afficher()">
+<div id="liste"></div>
+</div>
+
+<script>
+let personnes=JSON.parse(localStorage.getItem("beneficiaires")||"[]");
+
+function ajouter(){
+let nom=document.getElementById("nom").value.trim();
+if(!nom){alert("أدخل الاسم واللقب");return}
+let p={
+nom:nom,
+tel:document.getElementById("tel").value,
+adresse:document.getElementById("adresse").value,
+categorie:document.getElementById("categorie").value,
+efficacite:document.getElementById("efficacite").value
+};
+personnes.push(p);
+sauver();
+document.querySelectorAll(".card input, .card select").forEach(e=>e.value="");
+afficher();
+alert("تم حفظ المستفيد");
+}
+function sauver(){
+localStorage.setItem("beneficiaires",JSON.stringify(personnes));
+}
+function afficher(){
+let q=document.getElementById("recherche").value.toLowerCase();
+let l=document.getElementById("liste");
+l.innerHTML="";
+personnes.forEach((p,i)=>{
+if(p.nom.toLowerCase().includes(q)){
+l.innerHTML+=`<div class="card">
+<b>${p.nom}</b><br>
+الهاتف: ${p.tel}<br>
+العنوان: ${p.adresse}<br>
+الفئة: ${p.categorie}<br>
+الفعالية: ${p.efficacite}<br>
+<button onclick="supprimer(${i})">حذف</button>
+</div>`;
+}
+});
+}
+function supprimer(i){
+if(confirm("هل تريد حذف هذا المستفيد؟")){
+personnes.splice(i,1);
+sauver();
+afficher();
+}
+}
+afficher();
+</script>
+</body>
+</html>

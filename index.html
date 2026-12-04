@@ -7,6 +7,8 @@
 <style>
 body{font-family:Arial;background:#f2f5f4;margin:0;padding:15px}
 header{background:#126b50;color:white;padding:20px;border-radius:12px;text-align:center}
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
 input,select,button{width:100%;padding:12px;margin:7px 0;box-sizing:border-box;border-radius:8px;border:1px solid #ccc;font-size:16px}
 button{background:#126b50;color:white;border:0;font-weight:bold}
 .card{background:white;padding:15px;margin:12px 0;border-radius:10px}
@@ -92,46 +94,54 @@ afficher();
 }
 }
 afficher();
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-
-async function lireImage(){
+async function lireImage() {
     const file = document.getElementById("ocrImage").files[0];
     const status = document.getElementById("ocrStatus");
     const result = document.getElementById("ocrResult");
 
-    if(!file){
+    if (!file) {
         alert("يرجى اختيار صورة أولاً");
         return;
     }
 
-    status.innerText = "جاري التعرف على النص...";
+    if (typeof Tesseract === "undefined") {
+        status.innerText = "خطأ: مكتبة OCR لم يتم تحميلها";
+        return;
+    }
 
-    try{
-        const worker = await Tesseract.createWorker(
-            ["ara","fra"],
+    status.innerText = "جاري تشغيل محرك OCR...";
+    result.value = "";
+
+    let worker;
+
+    try {
+        worker = await Tesseract.createWorker(
+            "ara+fra",
             1,
             {
-                logger: m => {
-                    if(m.status === "recognizing text"){
-                        status.innerText =
-                        "نسبة التقدم: " +
-                        Math.round(m.progress * 100) + "%";
-                    }
+                logger: function(m) {
+                    status.innerText =
+                        m.status + " : " +
+                        Math.round((m.progress || 0) * 100) + "%";
                 }
             }
         );
 
-        const {data:{text}} = await worker.recognize(file);
+        status.innerText = "جاري قراءة الصورة...";
 
-        result.value = text;
+        const response = await worker.recognize(file);
 
-        await worker.terminate();
+        result.value = response.data.text;
+        status.innerText = "تم استخراج النص بنجاح";
 
-        status.innerText = "اكتمل استخراج النص بنجاح";
-    }
-    catch(error){
-        status.innerText = "حدث خطأ أثناء معالجة الصورة";
+    } catch (error) {
         console.error(error);
+        status.innerText = "خطأ OCR: " + error.message;
+
+    } finally {
+        if (worker) {
+            await worker.terminate();
+        }
     }
 }
 

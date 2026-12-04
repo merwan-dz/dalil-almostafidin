@@ -21,6 +21,11 @@ h3{color:#126b50}
 
 <div class="card">
 <h3>إضافة مستفيد جديد</h3>
+<h3>التعرف الضوئي على الوثائق OCR</h3>
+<input type="file" id="ocrImage" accept="image/*" capture="environment">
+<button onclick="lireImage()">استخراج المعلومات من الصورة</button>
+<p id="ocrStatus"></p>
+<textarea id="ocrResult" rows="6" placeholder="النص المستخرج سيظهر هنا"></textarea>
 <input id="nom" placeholder="الاسم واللقب">
 <input id="tel" placeholder="رقم الهاتف">
 <input id="adresse" placeholder="العنوان">

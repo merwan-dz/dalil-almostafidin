@@ -93,6 +93,48 @@ afficher();
 }
 afficher();
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+async function lireImage(){
+    const file = document.getElementById("ocrImage").files[0];
+    const status = document.getElementById("ocrStatus");
+    const result = document.getElementById("ocrResult");
+
+    if(!file){
+        alert("يرجى اختيار صورة أولاً");
+        return;
+    }
+
+    status.innerText = "جاري التعرف على النص...";
+
+    try{
+        const worker = await Tesseract.createWorker(
+            ["ara","fra"],
+            1,
+            {
+                logger: m => {
+                    if(m.status === "recognizing text"){
+                        status.innerText =
+                        "نسبة التقدم: " +
+                        Math.round(m.progress * 100) + "%";
+                    }
+                }
+            }
+        );
+
+        const {data:{text}} = await worker.recognize(file);
+
+        result.value = text;
+
+        await worker.terminate();
+
+        status.innerText = "اكتمل استخراج النص بنجاح";
+    }
+    catch(error){
+        status.innerText = "حدث خطأ أثناء معالجة الصورة";
+        console.error(error);
+    }
+}
+
 </script>
 </body>
 </html>
